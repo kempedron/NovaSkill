@@ -110,17 +110,30 @@ function doGet() {
 
 /**
  * Webhook-обработчик входящих обновлений от Telegram.
+ * ВАЖНО: ничего не возвращаем (без ContentService), чтобы Apps Script
+ * отдавал Telegram прямой HTTP 200 OK, а не 302 Redirect (который вызывает цикл повторов).
  */
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
-      return ContentService.createTextOutput('OK');
+      return;
     }
 
     const update = JSON.parse(e.postData.contents);
+
+    // Дедупликация по update_id: защита от повторной обработки одного сообщения
+    if (update.update_id) {
+      const cache = CacheService.getScriptCache();
+      const cacheKey = 'tg_upd_' + update.update_id;
+      if (cache.get(cacheKey)) {
+        return;
+      }
+      cache.put(cacheKey, '1', 21600);
+    }
+
     const message = update.message || update.edited_message;
     if (!message || !message.chat) {
-      return ContentService.createTextOutput('OK');
+      return;
     }
 
     const chatId = message.chat.id;
@@ -135,7 +148,7 @@ function doPost(e) {
         chatId,
         'Привет! Отправьте мне любой email (например, test@example.com), и я сразу сохраню его в Google Таблицу на лист «Задача 2».'
       );
-      return ContentService.createTextOutput('OK');
+      return;
     }
 
     const emails = extractEmails_(text);
@@ -144,7 +157,7 @@ function doPost(e) {
         chatId,
         'Не удалось распознать email в сообщении. Пожалуйста, отправьте адрес в формате name@domain.com.'
       );
-      return ContentService.createTextOutput('OK');
+      return;
     }
 
     const sheet = getOrCreateTargetSheet_();
@@ -162,12 +175,11 @@ function doPost(e) {
   } catch (err) {
     Logger.log('doPost error: ' + err);
   }
-
-  return ContentService.createTextOutput('OK');
 }
 
 /**
  * Запустите 1 раз после деплоя Web App, чтобы привязать Telegram-бота к Google Apps Script.
+ * drop_pending_updates: true сбрасывает зависшие старые обновления из очереди Telegram.
  */
 function setWebhook() {
   const token = getBotToken_();
@@ -182,7 +194,10 @@ function setWebhook() {
   const res = UrlFetchApp.fetch(url, {
     method: 'post',
     contentType: 'application/json',
-    payload: JSON.stringify({ url: webAppUrl }),
+    payload: JSON.stringify({
+      url: webAppUrl,
+      drop_pending_updates: true,
+    }),
     muteHttpExceptions: true,
   });
   Logger.log('setWebhook response: ' + res.getContentText());
