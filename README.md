@@ -1,6 +1,6 @@
 # NovaSkill — Тестовое задание (LENIVINS.AI)
 
-Репозиторий содержит решение обеих задач тестового задания на позицию **AI Intern Product Manager / AI Intern Product Builder (Vibe Coding)**.
+Репозиторий содержит решение обеих задач тестового задания.
 
 - **Живая страница (Задача №1):** https://kempedron.github.io/NovaSkill/
 - **Репозиторий:** https://github.com/kempedron/NovaSkill
