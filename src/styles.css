@@ -84,8 +84,7 @@ strong,
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(248, 250, 252, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(248, 250, 252, 0.97);
   border-bottom: 1px solid var(--border);
 }
 
@@ -1447,12 +1446,12 @@ strong,
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(15, 23, 42, 0.62);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
 }
 
 .modal-backdrop[hidden] {
@@ -1464,22 +1463,21 @@ strong,
   max-width: 680px;
   max-height: 90vh;
   background: var(--surface);
-  border-radius: 20px;
-  box-shadow: var(--shadow-lg);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: modalIn 0.18s ease-out;
+  contain: layout style paint;
+  animation: modalIn 0.12s ease-out;
 }
 
 @keyframes modalIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
@@ -1516,8 +1514,12 @@ strong,
 }
 
 .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 18px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal__summary {

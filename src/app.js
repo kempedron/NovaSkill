@@ -277,17 +277,19 @@ let lastFocusedEl = null;
 function openModal() {
   lastFocusedEl = document.activeElement;
   const modal = document.getElementById('recommendation-modal');
+  const body = modal.querySelector('.modal__body');
   modal.hidden = false;
-  document.body.style.overflow = 'hidden';
-  document.getElementById('close-modal-btn').focus();
+  if (body) body.scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  document.getElementById('close-modal-btn').focus({ preventScroll: true });
 }
 
 function closeModal() {
   const modal = document.getElementById('recommendation-modal');
   modal.hidden = true;
-  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
   if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-    lastFocusedEl.focus();
+    lastFocusedEl.focus({ preventScroll: true });
   }
 }
 
